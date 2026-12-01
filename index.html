@@ -1,0 +1,353 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The Road to Bethlehem</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#102c25;color:#fff8e7;font:17px system-ui}
+main{max-width:620px;margin:auto;padding:20px}
+header{text-align:center;padding:20px 0}
+h1{font:bold 38px Georgia;color:#f6d78b}
+h2{color:#f6d78b}
+section{background:#204538;border:1px solid #56715a;border-radius:20px;padding:18px;margin:14px 0}
+button,a{font:inherit;color:inherit;background:#315a48;border:1px solid #78917b;border-radius:12px;padding:13px;cursor:pointer;text-decoration:none;display:block;width:100%;margin:7px 0;text-align:center}
+button:disabled{opacity:.5}
+.gold,a{background:#f0d18b;color:#18352b;font-weight:bold}
+#days{display:grid;grid-template-columns:repeat(6,1fr);gap:7px}
+#days button{padding:12px 0;margin:0}
+#memory{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}
+#memory button{font-size:25px;min-height:65px}
+input{width:100%;padding:12px;border-radius:9px;font:inherit}
+progress{width:100%;accent-color:#f0d18b}
+#score{font-size:28px;color:#f6d78b;font-weight:bold}
+</style>
+</head>
+<body>
+<main>
+<header>
+<small>CHRISTMAS TOGETHER 2026</small>
+<div style="font-size:48px">🌟</div>
+<h1>The Road to Bethlehem</h1>
+<p>24 Days. 24 Chapters. One Savior.</p>
+</header>
+<section>
+<label for="name">Your player name</label>
+<input id="name" placeholder="Enter your name">
+<button class="gold" id="start">Start Adventure</button>
+<p id="welcome"></p>
+<p id="score"></p>
+<progress id="progress" max="7800" value="0"></progress>
+<p id="status"></p>
+</section>
+<div id="journey" hidden>
+<section>
+<h2>Advent Journey</h2>
+<div id="days"></div>
+</section>
+<div id="level"></div>
+<p>Screenshot your final score on Christmas Eve. Progress is saved on this browser.</p>
+</div>
+</main>
+<script>
+const data=[
+["The Promise",[
+["Gabriel","Who announced Jesus' birth to Mary?","Michael","Joseph"],
+["John","What was Elizabeth's son named?","James","Peter"],
+["Zechariah","Who lost his ability to speak?","Simeon","Herod"]]],
+["The Savior Is Born",[
+["Bethlehem","Where was Jesus born?","Nazareth","Jericho"],
+["Shepherds","Who heard the angels announce His birth?","Fishermen","Soldiers"],
+["Simeon","Who held Jesus in the temple?","Pilate","Andrew"]]],
+["Prepare the Way",[
+["John","Who preached baptism of repentance?","Peter","Paul"],
+["Jordan","Where was John baptizing?","Nile","Tiberias"],
+["Dove","What form did the Holy Spirit descend in?","Eagle","Flame"]]],
+["Into the Wilderness",[
+["Forty","How many days was Jesus tempted?","Seven","Twelve"],
+["Nazareth","Where had Jesus been brought up?","Rome","Bethany"],
+["Isaiah","Which prophet's book did Jesus read?","Jonah","Daniel"]]],
+["Follow Me",[
+["Simon","Whose boat did Jesus enter?","Matthew","Judas"],
+["Levi","Which tax collector followed Jesus?","Herod","Nicodemus"],
+["Fish","What filled the nets?","Bread","Coins"]]],
+["Love Your Enemies",[
+["Enemies","Whom did Jesus command us to love?","Only friends","Only family"],
+["Rock","What foundation represents hearing and doing His words?","Sand","Grass"],
+["Twelve","How many apostles did Jesus choose?","Seven","Forty"]]],
+["Amazing Faith",[
+["Centurion","Whose servant was healed?","Carpenter","Merchant"],
+["Nain","Where did Jesus raise a widow's son?","Rome","Bethlehem"],
+["John","Who sent messengers to ask about Jesus?","Paul","Stephen"]]],
+["Seeds of Faith",[
+["Sower","Who scattered seed in the parable?","King","Soldier"],
+["Storm","What did Jesus calm?","Fire","Earthquake"],
+["Jairus","Whose daughter did Jesus raise?","Pilate","Herod"]]],
+["Who Is Jesus?",[
+["Five","How many loaves fed the multitude?","Two","Twelve"],
+["Peter","Who called Jesus the Christ of God?","Herod","Pilate"],
+["Moses and Elijah","Who appeared at the transfiguration?","Adam and Noah","David and Solomon"]]],
+["Love Your Neighbor",[
+["Samaritan","Who helped the wounded traveler?","Priest","Levite"],
+["Mary","Who sat at Jesus' feet?","Martha","Elizabeth"],
+["Jericho","Where was the traveler headed?","Rome","Egypt"]]],
+["Teach Us to Pray",[
+["Prayer","What did a disciple ask Jesus to teach?","Fishing","Building"],
+["Jonah","Whose sign did Jesus mention?","Noah","Abraham"],
+["Bread","What did the friend request at midnight?","Fish","Water"]]],
+["Treasure in Heaven",[
+["Rich fool","Who planned to build bigger barns?","Good Samaritan","Sower"],
+["Ravens","Which birds did Jesus mention God feeds?","Doves","Eagles"],
+["Heart","Where will your treasure also be?","Hands","Feet"]]],
+["The Narrow Door",[
+["Mustard seed","What tiny seed represents God's kingdom?","Apple seed","Grape seed"],
+["Eighteen","How many years had the woman been infirm?","Three","Seven"],
+["Fig tree","Which unfruitful tree appears in a parable?","Olive tree","Palm tree"]]],
+["Take the Humble Seat",[
+["Humble","Who will be exalted?","Proud","Rich"],
+["Poor","Whom did Jesus say to invite to a feast?","Only relatives","Only rich neighbors"],
+["Tower","What building illustrates counting the cost?","Palace","Temple"]]],
+["Lost and Found",[
+["One","How many sheep were lost out of a hundred?","Ten","Fifty"],
+["Silver","What kind of coin did the woman lose?","Gold","Copper"],
+["Father","Who welcomed the returning prodigal?","Brother","Servant"]]],
+["True Riches",[
+["Lazarus","What was the poor man's name?","Levi","Simon"],
+["Abraham","Who spoke to the rich man after death?","Moses","Elijah"],
+["God and mammon","Which two masters cannot both be served?","Peter and John","Moses and Aaron"]]],
+["A Grateful Heart",[
+["Ten","How many lepers were cleansed?","Three","Seven"],
+["One","How many returned to thank Jesus?","Five","Ten"],
+["Mustard seed","What seed illustrates faith?","Wheat","Barley"]]],
+["Keep Praying",[
+["Widow","Who persistently appealed to a judge?","Soldier","Merchant"],
+["Publican","Who prayed for mercy and went home justified?","Pharisee","King"],
+["Children","Whom did Jesus welcome?","Soldiers","Merchants"]]],
+["Seeking the Lost",[
+["Zacchaeus","Who climbed a tree to see Jesus?","Nicodemus","Jairus"],
+["Sycamore","What tree did he climb?","Oak","Cedar"],
+["Colt","What animal did Jesus ride into Jerusalem?","Camel","Ox"]]],
+["Wisdom Under Pressure",[
+["Caesar","Whose image was on the tribute coin?","David","Moses"],
+["Sadducees","Who denied the resurrection?","Shepherds","Fishermen"],
+["Vineyard","What property appears in the parable of the wicked tenants?","Barn","Palace"]]],
+["Stay Watchful",[
+["Widow","Who gave two mites?","King","Priest"],
+["Fig tree","Which tree illustrates recognizing the season?","Cedar","Oak"],
+["Temple","What building did Jesus predict would be destroyed?","Palace","Barn"]]],
+["The Last Supper",[
+["Judas","Who betrayed Jesus?","Peter","John"],
+["Peter","Who would deny Jesus three times?","James","Andrew"],
+["Bread","What did Jesus break and give the disciples?","Fish","Fruit"]]],
+["The Cross",[
+["Pilate","Who delivered Jesus to be crucified?","Peter","John"],
+["Simon of Cyrene","Who carried the cross behind Jesus?","Zacchaeus","Lazarus"],
+["Joseph of Arimathea","Who requested Jesus' body?","Herod","Judas"]]],
+["He Is Risen",[
+["Emmaus","Where were two disciples walking?","Bethlehem","Jericho"],
+["Empty","How did the women find the tomb?","Sealed with Jesus inside","Filled with soldiers"],
+["Bethany","Near what village did Jesus ascend?","Nazareth","Nain"]]]
+];
+const missions=[
+"Pray for someone who needs hope.",
+"Share the Christmas story.",
+"Ask God to help you change a bad habit.",
+"Practice patience today.",
+"Help someone without being asked.",
+"Pray for someone difficult to love.",
+"Encourage someone today.",
+"Share a Bible verse.",
+"Share something with another person.",
+"Do an unexpected act of kindness.",
+"Spend five minutes in prayer.",
+"Give without expecting anything.",
+"Take a small step in faith.",
+"Include someone who feels left out.",
+"Forgive someone today.",
+"Be faithful in a small responsibility.",
+"Thank God for three blessings.",
+"Pray with simple, sincere faith.",
+"Make something right with someone.",
+"Honor God through your actions.",
+"Give generously.",
+"Thank Jesus for His sacrifice.",
+"Reflect on Christ's forgiveness.",
+"Celebrate the resurrection."
+];
+const $=id=>document.getElementById(id);
+const key="bethlehem2026";
+let s={name:"",days:{}};
+try{
+const saved=JSON.parse(localStorage.getItem(key));
+if(saved&&saved.days)s=saved;
+}catch(e){}
+let day=1;
+const now=new Date();
+const unlocked=Math.max(0,Math.min(24,
+Math.floor((Date.UTC(now.getFullYear(),now.getMonth(),now.getDate())-Date.UTC(2026,11,1))/86400000)+1));
+function save(){
+try{localStorage.setItem(key,JSON.stringify(s))}
+catch(e){$("welcome").textContent="Storage unavailable. Screenshot your score."}
+}
+function points(d){
+return(d.read?100:0)+(d.quiz||0)+(d.perfect?25:0)+(d.game?50:0)+(d.faith?50:0);
+}
+function shuffle(a){
+a=a.slice();
+for(let i=a.length-1;i>0;i--){
+let j=Math.floor(Math.random()*(i+1));
+[a[i],a[j]]=[a[j],a[i]];
+}
+return a;
+}
+function complete(d){
+return d.read&&d.finished&&d.game&&d.faith;
+}
+function update(){
+let total=Object.values(s.days).reduce((a,d)=>a+points(d),0);
+$("score").textContent=total.toLocaleString()+" / 7,800 XP";
+$("progress").value=total;
+$("status").textContent=Object.values(s.days).filter(complete).length+" of 24 days completed";
+$("days").innerHTML="";
+data.forEach((v,i)=>{
+let b=document.createElement("button");
+let d=s.days[i+1]||{};
+b.textContent=i+1>unlocked?"🔒 "+(i+1):complete(d)?"✓ "+(i+1):i+1;
+b.disabled=i+1>unlocked;
+if(day===i+1)b.className="gold";
+b.onclick=()=>{day=i+1;render()};
+$("days").append(b);
+});
+save();
+}
+function render(){
+update();
+if(!unlocked){
+$("level").textContent="Your adventure begins December 1, 2026.";
+return;
+}
+let d=s.days[day]||(s.days[day]={});
+let [title,qs]=data[day-1];
+$("level").innerHTML=`
+<section>
+<small>DECEMBER ${day} · LUKE ${day}</small>
+<h2>${title}</h2>
+<a target="_blank" rel="noopener" href="https://www.biblegateway.com/passage/?search=Luke%20${day}&version=KJV">📖 Read Luke ${day} (KJV)</a>
+<button id="read" ${d.read?"disabled":""}>${d.read?"✓ Reading complete":"I finished reading · +100 XP"}</button>
+</section>
+<section>
+<h2>🧠 Bible Challenge</h2>
+<p>Three questions · up to 125 XP</p>
+<div id="quiz"></div>
+</section>
+<section>
+<h2>🎄 Christmas Memory Match</h2>
+<p>Find all four matching pairs · +50 XP</p>
+<div id="memory"></div>
+<p id="matchstatus"></p>
+</section>
+<section>
+<h2>❤️ Faith Mission</h2>
+<p>${missions[day-1]}</p>
+<button id="faith" ${d.faith?"disabled":""}>${d.faith?"✓ Mission complete":"Mission complete · +50 XP"}</button>
+</section>`;
+$("read").onclick=()=>{d.read=true;render()};
+$("faith").onclick=()=>{d.faith=true;render()};
+let quiz=$("quiz");
+d.answers=d.answers||[];
+qs.forEach((q,i)=>{
+let p=document.createElement("p");
+p.textContent=(i+1)+". "+q[1];
+quiz.append(p);
+shuffle([q[0],q[2],q[3]]).forEach(a=>{
+let b=document.createElement("button");
+b.textContent=a;
+b.disabled=d.answers[i]!=null||!d.read;
+if(d.answers[i]!=null&&a===q[0])b.className="gold";
+if(d.answers[i]===a&&a!==q[0])b.textContent+=" ✗";
+b.onclick=()=>{
+d.answers[i]=a;
+let n=qs.filter((q,j)=>d.answers[j]===q[0]).length;
+d.quiz=Math.round(n*100/3);
+d.finished=qs.every((_,j)=>d.answers[j]!=null);
+d.perfect=n===3;
+render();
+};
+quiz.append(b);
+});
+});
+if(!d.read){
+let p=document.createElement("p");
+p.textContent="Complete your reading to unlock the quiz.";
+quiz.append(p);
+}
+if(d.finished){
+let p=document.createElement("p");
+p.textContent="Quiz complete: "+(d.quiz+(d.perfect?25:0))+" XP";
+quiz.append(p);
+}
+let board=$("memory");
+if(d.game){
+$("matchstatus").textContent="✓ All pairs found!";
+return;
+}
+let cards=shuffle(["⭐","🎄","🔔","🎁","⭐","🎄","🔔","🎁"]);
+let first=null,locked=false,matched=0;
+cards.forEach(v=>{
+let b=document.createElement("button");
+b.textContent="✦";
+b.onclick=()=>{
+if(locked||b.disabled||first===b)return;
+b.textContent=v;
+if(!first){first=b;return}
+let old=first;
+first=null;
+if(old.textContent===v){
+old.disabled=b.disabled=true;
+matched+=2;
+if(matched===8){
+d.game=true;
+update();
+$("matchstatus").textContent="✓ All pairs found! +50 XP";
+}
+}else{
+locked=true;
+setTimeout(()=>{
+old.textContent=b.textContent="✦";
+locked=false;
+},650);
+}
+};
+board.append(b);
+});
+}
+$("name").value=s.name;
+function startAdventure(){
+let n=$("name").value.trim();
+if(!n){
+$("welcome").textContent="Please enter your name.";
+return;
+}
+s.name=n;
+$("welcome").textContent="Welcome, "+n+"!";
+$("journey").hidden=false;
+day=unlocked||1;
+for(let i=1;i<=unlocked;i++){
+if(!complete(s.days[i]||{})){
+day=i;
+break;
+}
+}
+save();
+render();
+$("journey").scrollIntoView({behavior:"smooth"});
+}
+$("start").addEventListener("click",startAdventure);
+$("name").addEventListener("keydown",e=>{
+if(e.key==="Enter")startAdventure();
+});
+</script>
+</body>
+</html>
